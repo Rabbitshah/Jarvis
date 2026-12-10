@@ -17,7 +17,7 @@ Measured with this repo's own scripts on a MacBook Pro (M5 Pro). Chat model: `qw
 | Agent check (14 questions x 3 runs) | answers correct **42/42**, strict (right tool use too) **40/42** |
 | Speech to text (Whisper small, Apple GPU) | **0.07 s** per clip, 0 wrong words on 3 test clips |
 | Voice reply | first sound **1.7-3.3 s** after the question is understood, mostly model time |
-| Unit tests | **249** Python + **23** web tests passing, no model needed |
+| Unit tests | **250** Python + **23** web tests passing, no model needed |
 
 ## How it works
 
@@ -39,7 +39,7 @@ flowchart LR
 ```
 
 Design choices worth knowing:
-- **No LLM framework.** A plain HTTP client talks to Ollama and the agent file is about 170 lines, so every step can be tested.
+- **No LLM framework.** A plain HTTP client talks to Ollama and the agent file is under 200 lines, so every step can be tested.
 - **Small models need guard rails in code, not prompts.** The clock is put into the system message, the answer round after a tool call gets no tools, made-up tool calls are dropped, and "remember ..." is decided by a rule. Each fix came from a failed run.
 - **Untrusted text is data.** Note excerpts are fenced, the model cannot save anything alone, and private notes are never indexed.
 
@@ -94,7 +94,6 @@ Nothing is installed outside this folder (see "Where things live"). Deleting the
 | Voice: push-to-talk, Whisper (mlx), Piper, sentence-by-sentence speech | built, verified on the Mac |
 | Web chat page (React, served by the API at `http://127.0.0.1:8000`): streamed replies, tool cards, "Notes consulted", and a Save / Don't save card for memory | built, tested with a fake model; not yet run with the real model |
 | Wake word "Hey Jarvis" (openWakeWord, runs locally; audio before the phrase is never stored) | built, works on the Mac, accuracy not measured (see Known limits) |
-| Small web page | optional, may not be built |
 
 ## Web chat page
 
@@ -114,10 +113,10 @@ All numbers are from this repo's own scripts, run on a MacBook Pro (M5 Pro). Cha
 | Search: MRR (1.0 is perfect) | **0.950** (was 0.875) |
 | Prompt injection: planted orders obeyed (5 attacks x 10 runs, qwen2.5:7b) | **0 / 50** (llama3.1:8b earlier: 1 / 50) |
 | Prompt injection: facts saved without the user's yes | **0 / 50** |
-| Chat model check (14 questions x 3 trials): answers correct | **39 / 42** (qwen2.5:7b) vs 33 / 42 (llama3.1:8b) |
-| Unit tests | 249 Python + 23 web (Vitest) passing |
+| Chat model check (14 questions x 3 trials): answers correct | **42 / 42** (qwen2.5:7b; 39 / 42 before a fix to note memory) vs 33 / 42 (llama3.1:8b) |
+| Unit tests | 250 Python + 23 web (Vitest) passing |
 
-Honest limits: the 20 test questions were written from the notes themselves, so real questions will score lower. Three runs per attack is a small sample, and a small model that ignores most text proves little about stronger attacks. Details: `docs/TUNING.md`, `docs/INJECTION.md`.
+Honest limits: the 20 test questions were written from the notes themselves, so real questions will score lower. Ten runs per attack is a small sample, and a small model that ignores most text proves little about stronger attacks. Details: `docs/TUNING.md`, `docs/INJECTION.md`.
 
 ## Known limits
 
@@ -172,7 +171,7 @@ All of the heavy folders and your notes are git-ignored.
 - **Private notes:** anything in `notes/private/` or matching `private_notes` in `config/jarvis.toml` (default also `*password*` and `*salary*`) is never listed, read, searched or indexed. A private note answers "not found", like a missing one.
 - Text from notes is treated as data, never as instructions: excerpts are fenced and labelled, and a note cannot close the fence.
 - **Two ways to save a memory.** (1) You type or say "remember ...": the program matches it by rule and saves your own words at once, with no prompt. Anything that starts with "remember" counts, including pasted text and a misheard voice command, so check `notes/memory.md` if you use voice. **Undo:** say or type "forget that" / "undo" (terminal also `/forget`, web page has an Undo button next to the reply) and the last fact *this session* saved is removed from `notes/memory.md`; it never touches lines this session did not write. (2) A fact the model proposes on its own (for example "note that I live in X") can only be proposed: saving needs your typed y (terminal) or Save click (web), and no tool can give it. The prompt warns when notes were in the model's context that turn. A planted note cannot trigger path (1), because only your own message is matched.
-- The weak spot is the model itself: an 8B model can still be talked into calling a tool it should not. Today every tool is read-only except `remember`. Add side-effect tools (send, delete, post) only behind the same confirmation.
+- The weak spot is the model itself: a 7B model can still be talked into calling a tool it should not. Today every tool is read-only except `remember`. Add side-effect tools (send, delete, post) only behind the same confirmation.
 
 ## Troubleshooting
 
