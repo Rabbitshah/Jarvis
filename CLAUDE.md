@@ -10,7 +10,7 @@ Read `docs/CONTEXT.md` and `docs/PRD.md` first. Build only what the current stor
 - Minimum code that meets the acceptance criteria. No extra features, no speculative abstractions.
 - Surgical changes: touch only what the task needs. Mention unrelated problems, do not fix them.
 - A task is done only when its check passes (tests or a command you ran). Never claim success you did not run.
-- End each session by updating `tracker/jarvis-sprint.html` data (log entry) if the owner asks, and finish with one line: `Next session: ...`.
+- Finish each session with one line: `Next session: ...`.
 
 ## Hard constraints
 - Free and local only. No network calls at runtime except to the local Ollama server.

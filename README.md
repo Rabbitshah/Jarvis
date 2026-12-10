@@ -40,7 +40,7 @@ flowchart LR
 
 Design choices worth knowing:
 - **No LLM framework.** A plain HTTP client talks to Ollama and the agent file is about 170 lines, so every step can be tested.
-- **Small models need guard rails in code, not prompts.** The clock is put into the system message, the answer round after a tool call gets no tools, made-up tool calls are dropped, and "remember ..." is decided by a rule. Each fix came from a failed run, listed in `docs/LOG.md`.
+- **Small models need guard rails in code, not prompts.** The clock is put into the system message, the answer round after a tool call gets no tools, made-up tool calls are dropped, and "remember ..." is decided by a rule. Each fix came from a failed run.
 - **Untrusted text is data.** Note excerpts are fenced, the model cannot save anything alone, and private notes are never indexed.
 
 ## Quick start (macOS, Apple Silicon)
@@ -197,7 +197,6 @@ Texts in quotes are copied from the code. Run `jarvis --devices`, `scripts/wake-
 - `CLAUDE.md` rules Claude Code follows in this repo
 - `docs/ARCHITECTURE.md`, `docs/UI.md`, `docs/DESIGN.md`, `docs/MODELS.md`, `docs/PLAN.md`
 - `docs/TUNING.md`, `docs/INJECTION.md` generated measurements
-- `tracker/jarvis-sprint.html` daily log (open in a browser)
 
 ## License
 

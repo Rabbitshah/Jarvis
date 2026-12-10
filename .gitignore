@@ -19,3 +19,10 @@ demo/notes/memory.md
 
 web/node_modules/
 web/dist/
+
+# private working files: never commit (eval reports quote your real notes)
+docs/TOOLEVAL*
+handoff.md
+.claude-review/
+tracker/
+PROJECT-FACTS*.md
